@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PC Servicios" />
+  <title>Protección Civil - Gestión de Servicios</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-dark: #091a2b;
+      --navy-light: #1a3f63;
+      --orange: #ea580c;
+      --orange-hover: #c2410c;
+      --orange-soft: #fff7ed;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+    }
+    .hazard-bar {
+      height: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--orange),
+        var(--orange) 12px,
+        var(--navy-dark) 12px,
+        var(--navy-dark) 24px
+      );
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #fff;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-top {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .shield {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .status-local { background: rgba(217, 119, 6, 0.22); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.35); }
+    .status-cloud { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.4); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .btn-profile {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-profile:active { transform: scale(0.97); }
+    .nav-tabs {
+      max-width: 960px;
+      margin: 14px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(9, 26, 43, 0.65);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .nav-tab.active {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-desc {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .stat-box.orange { background: var(--orange-soft); border-color: #fed7aa; }
+    .stat-box.blue { background: #eff6ff; border-color: #bfdbfe; }
+    .stat-num { font-size: 1.45rem; font-weight: 800; color: var(--navy); }
+    .stat-box.orange .stat-num { color: var(--orange); }
+    .stat-box.blue .stat-num { color: #1d4ed8; }
+    .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 680px) {
+      .filters-grid { grid-template-columns: 2fr 1.5fr 1.3fr 1.2fr; }
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-hover); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-light); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+    .empty-state h3 { color: var(--navy); margin: 12px 0 6px; font-size: 1.05rem; }
+    .service-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--orange);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .service-card.full { border-left-color: var(--green); }
+    .service-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .unit-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .plazas-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .plazas-open { background: var(--orange-soft); color: var(--orange); border: 1px solid #fed7aa; }
+    .plazas-full { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+    .service-title {
+      margin: 6px 0 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .service-meta {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .service-meta { grid-template-columns: 1fr 1fr; }
+    }
+    .meta-item { display: flex; align-items: center; gap: 6px; }
+    .progress-wrap {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--orange);
+      transition: width 0.3s;
+    }
+    .service-card.full .progress-fill { background: var(--green); }
+    .notes-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+    .vol-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .vol-chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .vol-chip.me { background: var(--green-soft); border-color: #86efac; color: #14532d; }
+    .service-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .service-actions .btn-main { flex: 1; min-width: 150px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 26, 43, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-header h3 { margin: 0; color: var(--navy); font-size: 1.1rem; }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.45;
+    }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .alert-amber { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
+    .alert-green { background: var(--green-soft); color: #166534; border: 1px solid #bbf7d0; }
+    .alert-red { background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca; }
+    footer {
+      max-width: 960px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 4px;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="hazard-bar"></div>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="shield" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,3 22,20 2,20" fill="#0f2942" />
+          </svg>
+        </div>
+        <div>
+          <h1>PROTECCIÓN CIVIL</h1>
+          <div id="connBadge" class="status-pill status-local">
+            <span class="dot"></span>
+            <span id="connText">MODO LOCAL</span>
+          </div>
+          <div class="brand-sub">Agrupación de Voluntarios • Cuadrante Operativo</div>
+        </div>
+      </div>
+      <button class="btn-profile" onclick="openProfileModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span id="profileBtnLabel">Identificarse</span>
+      </button>
+    </div>
+
+    <nav class="nav-tabs">
+      <button id="tabVol" class="nav-tab active" onclick="switchTab('vol')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2a7 7 0 0 1 7 7v4l2 2v1H3v-1l2-2V9a7 7 0 0 1 7-7z"/>
+        </svg>
+        Portal Voluntario
+      </button>
+      <button id="tabCoord" class="nav-tab" onclick="requestCoordAccess()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Coordinación
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VISTA VOLUNTARIO -->
+    <section id="viewVol">
+      <div class="card">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Servicios Operativos Disponibles
+        </h2>
+        <p class="card-desc">Consulta los preventivos y guardias publicados por Coordinación e inscríbete en un clic.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="statTotal" class="stat-num">0</div>
+            <div class="stat-label">Servicios</div>
+          </div>
+          <div class="stat-box orange">
+            <div id="statFree" class="stat-num">0</div>
+            <div class="stat-label">Plazas Libres</div>
+          </div>
+          <div class="stat-box blue">
+            <div id="statMine" class="stat-num">0</div>
+            <div class="stat-label">Mis Turnos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filters-grid">
+          <input type="text" id="filterSearch" placeholder="Buscar título o lugar..." oninput="renderServices()" />
+          <select id="filterUnit" onchange="renderServices()">
+            <option value="">Todas las unidades / recursos</option>
+            <option value="Ambulancia SVB">Ambulancia SVB</option>
+            <option value="Unidad Lince">Unidad Lince</option>
+            <option value="VIR">VIR (Vehículo Intervención Rápida)</option>
+            <option value="Puesto Médico Avanzado">Puesto Médico Avanzado</option>
+            <option value="Preventivo a pie">Preventivo a pie</option>
+            <option value="Logística">Logística</option>
+          </select>
+          <select id="filterStatus" onchange="renderServices()">
+            <option value="">Todos los estados</option>
+            <option value="open">Con plazas libres</option>
+            <option value="full">Completos</option>
+            <option value="mine">Mis turnos</option>
+          </select>
+          <input type="date" id="filterDate" onchange="renderServices()" />
+        </div>
+      </div>
+
+      <div id="servicesList"></div>
+    </section>
+
+    <!-- VISTA COORDINACIÓN -->
+    <section id="viewCoord" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            Panel de Coordinación
+          </h2>
+          <button class="btn btn-outline btn-sm" onclick="logoutCoord()">Cerrar sesión Coord.</button>
+        </div>
+        <p class="card-desc">Publica o edita servicios operativos, gestiona dotaciones y difunde el parte por WhatsApp.</p>
+
+        <form id="serviceForm" onsubmit="saveService(event)">
+          <input type="hidden" id="editId" />
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label for="srvTitle">Nombre del Servicio / Preventivo *</label>
+              <input type="text" id="srvTitle" required placeholder="Ej. Preventivo Carrera Popular / Guardia Fin de Semana" />
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3" style="margin-bottom:12px;">
+            <div>
+              <label for="srvDate">Fecha *</label>
+              <input type="date" id="srvDate" required />
+            </div>
+            <div>
+              <label for="srvStart">Hora Inicio *</label>
+              <input type="time" id="srvStart" required />
+            </div>
+            <div>
+              <label for="srvEnd">Hora Fin *</label>
+              <input type="time" id="srvEnd" required />
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3" style="margin-bottom:12px;">
+            <div>
+              <label for="srvUnit">Unidad / Recurso *</label>
+              <select id="srvUnit" required>
+                <option value="Ambulancia SVB">Ambulancia SVB</option>
+                <option value="Unidad Lince">Unidad Lince</option>
+                <option value="VIR">VIR</option>
+                <option value="Puesto Médico Avanzado">Puesto Médico Avanzado</option>
+                <option value="Preventivo a pie">Preventivo a pie</option>
+                <option value="Logística">Logística</option>
+              </select>
+            </div>
+            <div>
+              <label for="srvSlots">Plazas Totales *</label>
+              <input type="number" id="srvSlots" min="1" max="50" value="3" required />
+            </div>
+            <div>
+              <label for="srvPlace">Punto de Encuentro *</label>
+              <input type="text" id="srvPlace" required placeholder="Ej. Base PC / Plaza Mayor" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label for="srvNotes">Dotación requerida / Observaciones</label>
+            <textarea id="srvNotes" rows="2" placeholder="Ej. 1 Conductor BTP + 2 TES. Uniformidad de alta visibilidad."></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="submitSrvBtn">Publicar Servicio</button>
+            <button type="button" class="btn btn-outline hidden" id="cancelEditBtn" onclick="resetForm()">Cancelar Edición</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:1rem; color:var(--navy);">Servicios Publicados</h3>
+          <button class="btn btn-danger btn-sm" onclick="clearAllServices()">Vaciar todos los servicios</button>
+        </div>
+        <div id="coordServicesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="footerStatus">Modo Local Activo (guardado en este dispositivo)</div>
+    <button class="link-btn" onclick="openCloudModal()">Conectar Nube (Firebase) y Reglas de Seguridad</button>
+  </footer>
+
+  <!-- MODAL PERFIL VOLUNTARIO -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Ficha Rápida del Voluntario</h3>
+        <button class="close-btn" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <p class="card-desc">Tus datos se guardan en tu móvil para apuntarte en un toque.</p>
+      <form onsubmit="saveProfile(event)">
+        <div style="margin-bottom:12px;">
+          <label for="volName">Nombre y Apellidos *</label>
+          <input type="text" id="volName" required placeholder="Ej. Miguel García" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="volCode">Indicativo *</label>
+          <input type="text" id="volCode" required placeholder="Ej. V-12 / Lince-1" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <label for="volRole">Cualificación Principal *</label>
+          <select id="volRole" required>
+            <option value="TES / TTS">TES / TTS</option>
+            <option value="Conductor BTP">Conductor BTP</option>
+            <option value="Sanitario / Enfermería">Sanitario / Enfermería</option>
+            <option value="Socorrista">Socorrista</option>
+            <option value="Transmisiones">Transmisiones</option>
+            <option value="Voluntario Base">Voluntario Base</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Guardar Ficha</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ACCESO COORDINACIÓN -->
+  <div id="coordAuthModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Acceso Restringido • Coordinación</h3>
+        <button class="close-btn" onclick="closeModal('coordAuthModal')">✕</button>
+      </div>
+      <div id="coordAuthHint" class="alert alert-amber">
+        Introduce el código privado facilitado por el responsable de la agrupación.
+      </div>
+      <form onsubmit="verifyCoordCode(event)">
+        <div style="margin-bottom:14px;">
+          <label for="coordCodeInput">Código de Acceso</label>
+          <div style="display:flex; gap:8px;">
+            <input type="password" id="coordCodeInput" required autocomplete="off" placeholder="Introduce el código..." />
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCodeVisibility()">Ver</button>
+          </div>
+        </div>
+        <div id="coordAuthError" class="alert alert-red hidden">Código incorrecto o sin permisos.</div>
+        <button type="submit" class="btn btn-navy" style="width:100%;" id="verifyCoordBtn">Desbloquear Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DIFUSIÓN WHATSAPP -->
+  <div id="shareModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Parte para WhatsApp / Telegram</h3>
+        <button class="close-btn" onclick="closeModal('shareModal')">✕</button>
+      </div>
+      <textarea id="shareText" rows="11" readonly style="font-size:0.84rem; background:#f8fafc; margin-bottom:12px;"></textarea>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="btn btn-outline" onclick="copyShareText()">Copiar Texto</button>
+        <button class="btn btn-green" onclick="sendWhatsApp()">Enviar WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN NUBE FIREBASE -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>Sincronización en Nube y Seguridad</h3>
+        <button class="close-btn" onclick="closeModal('cloudModal')">✕</button>
+      </div>
+      <p class="card-desc" style="margin-bottom:10px;">
+        Conecta tu proyecto gratuito de <strong>Firebase Firestore</strong> para que todos los voluntarios compartan servicios en tiempo real y el código secreto de Coordinación quede blindado fuera del código de la app.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label for="firebaseConfigInput">Pega tu firebaseConfig (JSON o bloque const firebaseConfig = {...})</label>
+        <textarea id="firebaseConfigInput" rows="5" placeholder='{"apiKey": "...", "projectId": "..."}'></textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+        <button class="btn btn-primary btn-sm" onclick="saveFirebaseConfig()">Guardar y Conectar Nube</button>
+        <button class="btn btn-danger btn-sm" onclick="disconnectFirebase()">Desconectar (Volver a Local)</button>
+      </div>
+
+      <label>Reglas de Seguridad para Firestore (Pestaña Reglas)</label>
+      <div class="code-box" id="rulesBox">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /codigos_coord/{codigo} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+    match /servicios/{servicioId} {
+      allow read: if true;
+      allow create, delete: if request.resource.data.codigo_coord != null
+        &amp;&amp; exists(/databases/$(database)/documents/codigos_coord/$(request.resource.data.codigo_coord));
+      allow update: if (request.resource.data.codigo_coord != null
+          &amp;&amp; exists(/databases/$(database)/documents/codigos_coord/$(request.resource.data.codigo_coord)))
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inscritos']);
+    }
+  }
+}</div>
+      <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="copyRules()">Copiar Reglas</button>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:10px; line-height:1.45;">
+        1. En Firestore crea la colección <strong>codigos_coord</strong>.<br/>
+        2. Crea un documento cuyo <strong>ID sea tu código secreto</strong> (ej. <code>PC-8492</code>) con el campo <code>activo: true</code>.<br/>
+        3. Pega las reglas arriba en la pestaña <em>Reglas</em> y pulsa <em>Publicar</em>.
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_SERVICES = 'pc_servicios_v3';
+    const STORAGE_PROFILE = 'pc_perfil_v3';
+    const STORAGE_FB_CFG = 'pc_fb_config_v3';
+    const STORAGE_LOCAL_CODE = 'pc_local_coord_code_v3';
+    const SESSION_COORD_CODE = 'pc_verified_coord_code_v3';
+
+    let services = [];
+    let fbConfig = null;
+    let pollTimer = null;
+    let pendingEnrollServiceId = null;
+
+    // Registrar Service Worker para PWA / TWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function getProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || null;
+      } catch { return null; }
+    }
+
+    function updateProfileUI() {
+      const p = getProfile();
+      document.getElementById('profileBtnLabel').textContent = p ? `${p.code} • ${p.name.split(' ')[0]}` : 'Identificarse';
+    }
+
+    function openProfileModal(serviceId = null) {
+      pendingEnrollServiceId = serviceId;
+      const p = getProfile();
+      if (p) {
+        document.getElementById('volName').value = p.name || '';
+        document.getElementById('volCode').value = p.code || '';
+        document.getElementById('volRole').value = p.role || 'TES / TTS';
+      }
+      document.getElementById('profileModal').classList.add('open');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById('volName').value.trim(),
+        code: document.getElementById('volCode').value.trim().toUpperCase(),
+        role: document.getElementById('volRole').value
+      };
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
+      updateProfileUI();
+      closeModal('profileModal');
+      showToast('Ficha de voluntario guardada');
+      renderServices();
+      if (pendingEnrollServiceId) {
+        const id = pendingEnrollServiceId;
+        pendingEnrollServiceId = null;
+        toggleEnroll(id);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('viewVol').classList.toggle('hidden', tab !== 'vol');
+      document.getElementById('viewCoord').classList.toggle('hidden', tab !== 'coord');
+      document.getElementById('tabVol').classList.toggle('active', tab === 'vol');
+      document.getElementById('tabCoord').classList.toggle('active', tab === 'coord');
+      if (tab === 'coord') renderCoordServices();
+    }
+
+    function requestCoordAccess() {
+      const verified = sessionStorage.getItem(SESSION_COORD_CODE);
+      if (verified) {
+        switchTab('coord');
+        return;
+      }
+      document.getElementById('coordCodeInput').value = '';
+      document.getElementById('coordAuthError').classList.add('hidden');
+      const hint = document.getElementById('coordAuthHint');
+      if (fbConfig) {
+        hint.textContent = 'Introduce el código secreto de Coordinación para validar tu acceso en la nube.';
+      } else {
+        hint.textContent = 'Modo Local: introduce el código de acceso (inicial 1122) o conecta Firebase abajo para uso multi-dispositivo.';
+      }
+      document.getElementById('coordAuthModal').classList.add('open');
+    }
+
+    function toggleCodeVisibility() {
+      const inp = document.getElementById('coordCodeInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function verifyCoordCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('coordCodeInput').value.trim();
+      const errBox = document.getElementById('coordAuthError');
+      const btn = document.getElementById('verifyCoordBtn');
+      errBox.classList.add('hidden');
+
+      if (!fbConfig) {
+        const expected = localStorage.getItem(STORAGE_LOCAL_CODE) || '1122';
+        if (code === expected) {
+          sessionStorage.setItem(SESSION_COORD_CODE, code);
+          closeModal('coordAuthModal');
+          switchTab('coord');
+          showToast('Acceso de Coordinación desbloqueado');
+        } else {
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/codigos_coord/${encodeURIComponent(code)}?key=${fbConfig.apiKey}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Invalid');
+        const data = await res.json();
+        const active = data.fields && data.fields.activo ? data.fields.activo.booleanValue !== false : true;
+        if (!active) throw new Error('Inactive');
+        sessionStorage.setItem(SESSION_COORD_CODE, code);
+        closeModal('coordAuthModal');
+        switchTab('coord');
+        showToast('Coordinación verificada en la nube');
+      } catch {
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Desbloquear Panel';
+      }
+    }
+
+    function logoutCoord() {
+      sessionStorage.removeItem(SESSION_COORD_CODE);
+      switchTab('vol');
+      showToast('Sesión de Coordinación cerrada');
+    }
+
+    // Conversores Firestore REST
+    function toFsValue(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === 'boolean') return { booleanValue: val };
+      if (typeof val === 'number') return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      if (typeof val === 'string') return { stringValue: val };
+      if (Array.isArray(val)) return { arrayValue: { values: val.map(toFsValue) } };
+      if (typeof val === 'object') {
+        const fields = {};
+        for (const k of Object.keys(val)) fields[k] = toFsValue(val[k]);
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
+    }
+
+    function fromFsValue(obj) {
+      if (!obj) return null;
+      if ('stringValue' in obj) return obj.stringValue;
+      if ('integerValue' in obj) return Number(obj.integerValue);
+      if ('doubleValue' in obj) return Number(obj.doubleValue);
+      if ('booleanValue' in obj) return Boolean(obj.booleanValue);
+      if ('nullValue' in obj) return null;
+      if ('arrayValue' in obj) return (obj.arrayValue.values || []).map(fromFsValue);
+      if ('mapValue' in obj) {
+        const out = {};
+        const f = obj.mapValue.fields || {};
+        for (const k of Object.keys(f)) out[k] = fromFsValue(f[k]);
+        return out;
+      }
+      return null;
+    }
+
+    async function loadServices() {
+      if (!fbConfig) {
+        try {
+          services = JSON.parse(localStorage.getItem(STORAGE_SERVICES)) || [];
+        } catch { services = []; }
+        renderServices();
+        renderCoordServices();
+        return;
+      }
+
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/servicios?key=${fbConfig.apiKey}`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const json = await res.json();
+        const docs = json.documents || [];
+        services = docs.map(d => {
+          const id = d.name.split('/').pop();
+          const parsed = fromFsValue({ mapValue: { fields: d.fields || {} } });
+          return {
+            id,
+            title: parsed.title || '',
+            date: parsed.date || '',
+            start: parsed.start || '',
+            end: parsed.end || '',
+            unit: parsed.unit || '',
+            slots: Number(parsed.slots || 1),
+            place: parsed.place || '',
+            notes: parsed.notes || '',
+            inscritos: Array.isArray(parsed.inscritos) ? parsed.inscritos : []
+          };
+        }).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+        renderServices();
+        renderCoordServices();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function persistLocal() {
+      services.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+      localStorage.setItem(STORAGE_SERVICES, JSON.stringify(services));
+      renderServices();
+      renderCoordServices();
+    }
+
+    async function saveService(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const existing = editId ? services.find(s => s.id === editId) : null;
+      const payload = {
+        title: document.getElementById('srvTitle').value.trim(),
+        date: document.getElementById('srvDate').value,
+        start: document.getElementById('srvStart').value,
+        end: document.getElementById('srvEnd').value,
+        unit: document.getElementById('srvUnit').value,
+        slots: Math.max(1, parseInt(document.getElementById('srvSlots').value, 10) || 1),
+        place: document.getElementById('srvPlace').value.trim(),
+        notes: document.getElementById('srvNotes').value.trim(),
+        inscritos: existing ? existing.inscritos : []
+      };
+
+      if (!fbConfig) {
+        if (editId) {
+          const idx = services.findIndex(s => s.id === editId);
+          if (idx !== -1) services[idx] = { id: editId, ...payload };
+        } else {
+          services.push({ id: 'srv_' + Date.now(), ...payload });
+        }
+        persistLocal();
+        resetForm();
+        showToast(editId ? 'Servicio actualizado' : 'Servicio publicado');
+        return;
+      }
+
+      const coordCode = sessionStorage.getItem(SESSION_COORD_CODE);
+      if (!coordCode) {
+        requestCoordAccess();
+        return;
+      }
+
+      const docId = editId || ('srv_' + Date.now());
+      const fsFields = toFsValue({ ...payload, codigo_coord: coordCode }).mapValue.fields;
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/servicios/${docId}?key=${fbConfig.apiKey}`;
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: fsFields })
+        });
+        if (!res.ok) throw new Error('Error guardando en Firestore');
+        resetForm();
+        await loadServices();
+        showToast(editId ? 'Servicio actualizado en la nube' : 'Servicio publicado en la nube');
+      } catch {
+        showToast('Error de permisos o conexión con Firebase');
+      }
+    }
+
+    function editService(id) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('editId').value = s.id;
+      document.getElementById('srvTitle').value = s.title;
+      document.getElementById('srvDate').value = s.date;
+      document.getElementById('srvStart').value = s.start;
+      document.getElementById('srvEnd').value = s.end;
+      document.getElementById('srvUnit').value = s.unit;
+      document.getElementById('srvSlots').value = s.slots;
+      document.getElementById('srvPlace').value = s.place;
+      document.getElementById('srvNotes').value = s.notes || '';
+      document.getElementById('submitSrvBtn').textContent = 'Guardar Cambios';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('serviceForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('srvSlots').value = 3;
+      document.getElementById('submitSrvBtn').textContent = 'Publicar Servicio';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    async function deleteService(id) {
+      if (!confirm('¿Eliminar este servicio operativo?')) return;
+      if (!fbConfig) {
+        services = services.filter(s => s.id !== id);
+        persistLocal();
+        showToast('Servicio eliminado');
+        return;
+      }
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/servicios/${id}?key=${fbConfig.apiKey}`;
+        await fetch(url, { method: 'DELETE' });
+        await loadServices();
+        showToast('Servicio eliminado');
+      } catch {
+        showToast('No se pudo eliminar');
+      }
+    }
+
+    async function clearAllServices() {
+      if (!services.length) return;
+      if (!confirm('¿Seguro que quieres borrar TODOS los servicios publicados?')) return;
+      if (!fbConfig) {
+        services = [];
+        persistLocal();
+        showToast('Cuadrante vaciado');
+        return;
+      }
+      for (const s of services) {
+        const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/servicios/${s.id}?key=${fbConfig.apiKey}`;
+        await fetch(url, { method: 'DELETE' });
+      }
+      await loadServices();
+      showToast('Cuadrante vaciado');
+    }
+
+    async function toggleEnroll(serviceId) {
+      const profile = getProfile();
+      if (!profile) {
+        openProfileModal(serviceId);
+        return;
+      }
+
+      const srv = services.find(s => s.id === serviceId);
+      if (!srv) return;
+      const inscritos = Array.isArray(srv.inscritos) ? [...srv.inscritos] : [];
+      const myIdx = inscritos.findIndex(v => v.code === profile.code && v.name === profile.name);
+
+      if (myIdx !== -1) {
+        inscritos.splice(myIdx, 1);
+      } else {
+        if (inscritos.length >= srv.slots) {
+          showToast('Este servicio ya está completo');
+          return;
+        }
+        inscritos.push({ name: profile.name, code: profile.code, role: profile.role });
+      }
+
+      if (!fbConfig) {
+        srv.inscritos = inscritos;
+        persistLocal();
+        showToast(myIdx !== -1 ? 'Baja confirmada en el turno' : '¡Inscrito en el servicio!');
+        return;
+      }
+
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/servicios/${serviceId}?updateMask.fieldPaths=inscritos&key=${fbConfig.apiKey}`;
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: { inscritos: toFsValue(inscritos) } })
+        });
+        if (!res.ok) throw new Error('Update failed');
+        await loadServices();
+        showToast(myIdx !== -1 ? 'Baja confirmada' : '¡Inscrito correctamente!');
+      } catch {
+        showToast('No se pudo actualizar la inscripción');
+      }
+    }
+
+    async function removeVolunteer(serviceId, volIdx) {
+      const srv = services.find(s => s.id === serviceId);
+      if (!srv) return;
+      const inscritos = [...srv.inscritos];
+      inscritos.splice(volIdx, 1);
+
+      if (!fbConfig) {
+        srv.inscritos = inscritos;
+        persistLocal();
+        showToast('Voluntario retirado del turno');
+        return;
+      }
+      const url = `https://firestore.googleapis.com/v1/projects/${fbConfig.projectId}/databases/(default)/documents/servicios/${serviceId}?updateMask.fieldPaths=inscritos&key=${fbConfig.apiKey}`;
+      await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { inscritos: toFsValue(inscritos) } })
+      });
+      await loadServices();
+      showToast('Voluntario retirado');
+    }
+
+    function formatDateEs(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderServices() {
+      const q = document.getElementById('filterSearch').value.toLowerCase().trim();
+      const unit = document.getElementById('filterUnit').value;
+      const status = document.getElementById('filterStatus').value;
+      const date = document.getElementById('filterDate').value;
+      const profile = getProfile();
+
+      let totalFree = 0;
+      let myShifts = 0;
+
+      services.forEach(s => {
+        const occ = (s.inscritos || []).length;
+        totalFree += Math.max(0, s.slots - occ);
+        if (profile && (s.inscritos || []).some(v => v.code === profile.code && v.name === profile.name)) {
+          myShifts++;
+        }
+      });
+
+      document.getElementById('statTotal').textContent = services.length;
+      document.getElementById('statFree').textContent = totalFree;
+      document.getElementById('statMine').textContent = myShifts;
+
+      const filtered = services.filter(s => {
+        const occ = (s.inscritos || []).length;
+        const isFull = occ >= s.slots;
+        const isMine = profile && (s.inscritos || []).some(v => v.code === profile.code && v.name === profile.name);
+        if (q && !(`${s.title} ${s.place} ${s.notes}`.toLowerCase().includes(q))) return false;
+        if (unit && s.unit !== unit) return false;
+        if (date && s.date !== date) return false;
+        if (status === 'open' && isFull) return false;
+        if (status === 'full' && !isFull) return false;
+        if (status === 'mine' && !isMine) return false;
+        return true;
+      });
+
+      const container = document.getElementById('servicesList');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <h3>No hay servicios publicados</h3>
+            <p style="font-size:0.86rem; margin-bottom:14px;">Cuando Coordinación publique un preventivo o guardia aparecerá aquí.</p>
+            <button class="btn btn-navy btn-sm" onclick="requestCoordAccess()">Ir a Coordinación</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const inscritos = s.inscritos || [];
+        const occ = inscritos.length;
+        const isFull = occ >= s.slots;
+        const pct = Math.min(100, Math.round((occ / s.slots) * 100));
+        const isMine = profile && inscritos.some(v => v.code === profile.code && v.name === profile.name);
+
+        const chips = inscritos.length
+          ? inscritos.map(v => {
+              const mine = profile && v.code === profile.code && v.name === profile.name;
+              return `<span class="vol-chip ${mine ? 'me' : ''}">${escapeHtml(v.code)} • ${escapeHtml(v.name)} (${escapeHtml(v.role)})</span>`;
+            }).join('')
+          : `<span style="font-size:0.8rem; color:var(--muted);">Aún no hay voluntarios apuntados.</span>`;
+
+        let actionBtn = '';
+        if (isMine) {
+          actionBtn = `<button class="btn btn-danger btn-main" onclick="toggleEnroll('${s.id}')">Darme de baja</button>`;
+        } else if (isFull) {
+          actionBtn = `<button class="btn btn-outline btn-main" disabled style="opacity:0.6;">Dotación Completa</button>`;
+        } else {
+          actionBtn = `<button class="btn btn-primary btn-main" onclick="toggleEnroll('${s.id}')">Apuntarme al Servicio</button>`;
+        }
+
+        return `
+          <article class="service-card ${isFull ? 'full' : ''}">
+            <div class="service-header">
+              <span class="unit-badge">${escapeHtml(s.unit)}</span>
+              <span class="plazas-badge ${isFull ? 'plazas-full' : 'plazas-open'}">${occ}/${s.slots} plazas</span>
+            </div>
+            <h3 class="service-title">${escapeHtml(s.title)}</h3>
+            <div class="service-meta">
+              <div class="meta-item">📅 <strong>${formatDateEs(s.date)}</strong> (${escapeHtml(s.start)} - ${escapeHtml(s.end)})</div>
+              <div class="meta-item">📍 ${escapeHtml(s.place)}</div>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            ${s.notes ? `<div class="notes-box">📋 ${escapeHtml(s.notes)}</div>` : ''}
+            <div class="vol-list">${chips}</div>
+            <div class="service-actions">
+              ${actionBtn}
+              <button class="btn btn-outline" onclick="openShareModal('${s.id}')">Difundir</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderCoordServices() {
+      const box = document.getElementById('coordServicesList');
+      if (!services.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; text-align:center; padding:16px 0;">No hay servicios creados todavía.</p>`;
+        return;
+      }
+      box.innerHTML = services.map(s => {
+        const inscritos = s.inscritos || [];
+        const volsHtml = inscritos.length
+          ? inscritos.map((v, i) => `
+              <span class="vol-chip">
+                ${escapeHtml(v.code)} • ${escapeHtml(v.name)}
+                <button type="button" onclick="removeVolunteer('${s.id}', ${i})" style="border:none; background:none; color:#dc2626; font-weight:800; cursor:pointer; padding:0 2px;">✕</button>
+              </span>`).join('')
+          : `<span style="font-size:0.8rem; color:var(--muted);">Sin inscritos</span>`;
+
+        return `
+          <div class="service-card">
+            <div class="service-header">
+              <span class="unit-badge">${escapeHtml(s.unit)}</span>
+              <span class="plazas-badge plazas-open">${inscritos.length}/${s.slots}</span>
+            </div>
+            <h4 class="service-title" style="margin-bottom:4px;">${escapeHtml(s.title)}</h4>
+            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+              ${formatDateEs(s.date)} • ${escapeHtml(s.start)}-${escapeHtml(s.end)} • ${escapeHtml(s.place)}
+            </div>
+            <div class="vol-list">${volsHtml}</div>
+            <div class="service-actions">
+              <button class="btn btn-navy btn-sm" onclick="editService('${s.id}')">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="openShareModal('${s.id}')">WhatsApp</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteService('${s.id}')">Borrar</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openShareModal(id) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      const inscritos = s.inscritos || [];
+      const libres = Math.max(0, s.slots - inscritos.length);
+      const lista = inscritos.length
+        ? inscritos.map((v, i) => `${i + 1}. [${v.code}] ${v.name} (${v.role})`).join('
+')
+        : '_Sin voluntarios asignados aún_';
+
+      const text =
+`🟠 *PROTECCIÓN CIVIL • SERVICIO OPERATIVO* 🔵
+*${s.title.toUpperCase()}*
+
+📅 *Fecha:* ${formatDateEs(s.date)}
+⏰ *Horario:* ${s.start} a ${s.end}
+🚑 *Recurso:* ${s.unit}
+📍 *Punto de encuentro:* ${s.place}
+${s.notes ? `📋 *Dotación/Notas:* ${s.notes}
+` : ''}
+👥 *Dotación (${inscritos.length}/${s.slots}):*
+${lista}
+
+✅ *Plazas libres:* ${libres}`;
+
+      document.getElementById('shareText').value = text;
+      document.getElementById('shareModal').classList.add('open');
+    }
+
+    function copyShareText() {
+      const ta = document.getElementById('shareText');
+      ta.select();
+      navigator.clipboard.writeText(ta.value);
+      showToast('Parte copiado al portapapeles');
+    }
+
+    function sendWhatsApp() {
+      const text = encodeURIComponent(document.getElementById('shareText').value);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    // Configuración Firebase
+    function openCloudModal() {
+      const saved = localStorage.getItem(STORAGE_FB_CFG) || JSON.stringify(fbConfig, null, 2);
+      if (saved) document.getElementById('firebaseConfigInput').value = saved;
+      document.getElementById('cloudModal').classList.add('open');
+    }
+
+    function parseFirebaseConfig(raw) {
+      const clean = raw.trim();
+      const start = clean.indexOf('{');
+      const end = clean.lastIndexOf('}');
+      if (start === -1 || end === -1) throw new Error('Formato no válido');
+      let objStr = clean.slice(start, end + 1);
+      objStr = objStr.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+      objStr = objStr.replace(/,\s*}/g, '}');
+      const parsed = JSON.parse(objStr);
+      if (!parsed.apiKey || !parsed.projectId) throw new Error('Faltan apiKey o projectId');
+      return parsed;
+    }
+
+    function saveFirebaseConfig() {
+      try {
+        const cfg = parseFirebaseConfig(document.getElementById('firebaseConfigInput').value);
+        localStorage.setItem(STORAGE_FB_CFG, JSON.stringify(cfg, null, 2));
+        sessionStorage.removeItem(SESSION_COORD_CODE);
+        initApp();
+        closeModal('cloudModal');
+        showToast('Nube Firebase conectada');
+      } catch (err) {
+        alert('Revisa el bloque firebaseConfig: ' + err.message);
+      }
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem(STORAGE_FB_CFG);
+      sessionStorage.removeItem(SESSION_COORD_CODE);
+      initApp();
+      closeModal('cloudModal');
+      showToast('Desconectado de la nube (Modo Local)');
+    }
+
+    function copyRules() {
+      const txt = document.getElementById('rulesBox').textContent;
+      navigator.clipboard.writeText(txt);
+      showToast('Reglas copiadas');
+    }
+
+    function initApp() {
+      if (pollTimer) clearInterval(pollTimer);
+      const DEFAULT_FB_CONFIG = {
+        apiKey: "AIzaSyBdgsAYOgb4SCo8A2KyFK4KLszkARQ0_Gc",
+        authDomain: "pc-servicios-73030.firebaseapp.com",
+        projectId: "pc-servicios-73030",
+        storageBucket: "pc-servicios-73030.firebasestorage.app",
+        messagingSenderId: "52449074571",
+        appId: "1:52449074571:web:1e96fe21c4bddcd13de38e",
+        measurementId: "G-JDC47PT16F"
+      };
+      try {
+        fbConfig = JSON.parse(localStorage.getItem(STORAGE_FB_CFG)) || DEFAULT_FB_CONFIG;
+      } catch { fbConfig = DEFAULT_FB_CONFIG; }
+
+      const badge = document.getElementById('connBadge');
+      const connText = document.getElementById('connText');
+      const footer = document.getElementById('footerStatus');
+
+      if (fbConfig && fbConfig.projectId) {
+        badge.className = 'status-pill status-cloud';
+        connText.textContent = 'EN VIVO • NUBE';
+        footer.textContent = `Conectado a proyecto Firebase: ${fbConfig.projectId}`;
+        loadServices();
+        pollTimer = setInterval(loadServices, 8000);
+      } else {
+        badge.className = 'status-pill status-local';
+        connText.textContent = 'MODO LOCAL';
+        footer.textContent = 'Modo Local Activo (guardado en este dispositivo)';
+        loadServices();
+      }
+      updateProfileUI();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
