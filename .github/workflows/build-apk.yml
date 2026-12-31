@@ -37,7 +37,7 @@ jobs:
 
       - name: Preparar twa-manifest.json
         run: |
-          URL="${{ github.event.inputs.pages_url }}"
+          URL=$(echo "${{ github.event.inputs.pages_url }}" | tr -d '[:space:]')
           URL="${URL%/}"
           HOST=$(echo "$URL" | sed -E 's~https?://([^/]+).*~\1~')
           START_PATH=$(echo "$URL" | sed -E 's~https?://[^/]+(/.*)?~\1~')
@@ -89,14 +89,21 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: proteccion112
           BUBBLEWRAP_KEY_PASSWORD: proteccion112
         run: |
-          yes | bubblewrap update --skipPwaValidation || true
+          mkdir -p "$HOME/.android"
+          touch "$HOME/.android/repositories.cfg"
+          ANDROID_HOME="$HOME/Android/Sdk"
+          mkdir -p "$ANDROID_HOME/licenses"
+          printf "24333f8a63b6825ea9c5514f83c2829b004d1fee\n" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "84831b9409646a918e30573bab4c9c91346d8abd\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          bubblewrap update --skipPwaValidation --acceptAllSdkLicenses || true
           bubblewrap build --skipPwaValidation
-          echo "--- Buscando APKs generados ---"
-          find . -maxdepth 4 -name "*.apk" -ls
+          find . -name "*.apk" -ls
+          APK_PATH=$(find . -name "*signed*.apk" -o -name "*.apk" | head -n 1)
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
 
       - name: Subir APK listo para descargar
         uses: actions/upload-artifact@v4
         with:
           name: ProteccionCivil-Servicios-APK
-          path: app-release-signed.apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
