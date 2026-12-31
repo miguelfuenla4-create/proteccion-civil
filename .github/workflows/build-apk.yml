@@ -86,17 +86,20 @@ jobs:
 
       - name: Instalar SDK y compilar APK
         env:
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+          ANDROID_HOME: ${{ runner.temp }}/android-sdk
           BUBBLEWRAP_KEYSTORE_PASSWORD: proteccion112
           BUBBLEWRAP_KEY_PASSWORD: proteccion112
         run: |
-          mkdir -p "$HOME/.android"
+          mkdir -p "$HOME/.android" "$ANDROID_HOME/licenses"
           touch "$HOME/.android/repositories.cfg"
-          ANDROID_HOME="$HOME/Android/Sdk"
-          mkdir -p "$ANDROID_HOME/licenses"
           printf "24333f8a63b6825ea9c5514f83c2829b004d1fee\n" > "$ANDROID_HOME/licenses/android-sdk-license"
           printf "84831b9409646a918e30573bab4c9c91346d8abd\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
-          bubblewrap update --skipPwaValidation --acceptAllSdkLicenses || true
-          bubblewrap build --skipPwaValidation
+
+          printf "n\ny\n" | bubblewrap update --skipPwaValidation --jdkPath="$JAVA_HOME" --androidSdkPath="$ANDROID_HOME" || true
+          printf "n\ny\n" | bubblewrap build --skipPwaValidation --jdkPath="$JAVA_HOME" --androidSdkPath="$ANDROID_HOME"
+
+          echo "--- APKs encontrados ---"
           find . -name "*.apk" -ls
           APK_PATH=$(find . -name "*signed*.apk" -o -name "*.apk" | head -n 1)
           echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
