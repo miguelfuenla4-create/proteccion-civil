@@ -1,0 +1,62 @@
+name: Compilar APK Proteccion Civil
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages_url:
+        description: 'URL completa de tu GitHub Pages (ej: https://tuusuario.github.io/proteccion-civil/)'
+        required: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Generar clave de firma Android
+        run: |
+          keytool -genkeypair -v -keystore android.keystore -alias pc_key \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass proteccion112 -keypass proteccion112 \
+            -dname "CN=Proteccion Civil, OU=Voluntarios, O=PC, L=Madrid, S=Madrid, C=ES"
+
+      - name: Preparar twa-manifest.json
+        run: |
+          URL="${{ github.event.inputs.pages_url }}"
+          HOST=$(echo "$URL" | sed -E 's~https?://([^/]+).*~\1~')
+          START_PATH=$(echo "$URL" | sed -E 's~https?://[^/]+(/.*)?~\1~')
+          [ -z "$START_PATH" ] && START_PATH="/"
+          cat <<EOF > twa-manifest.json
+          {
+            "packageId": "es.proteccioncivil.servicios",
+            "host": "$HOST",
+            "name": "Protección Civil Servicios",
+            "launcherName": "PC Servicios",
+            "display": "standalone",
+            "themeColor": "#0F2942",
+            "themeColorDark": "#091A2B",
+            "navigationColor": "#0F2942",
+            "navigationColorDark": "#091A2B",
+            "navigationDividerColor": "#0F2942",
+            "navigationDividerColorDark": "#091A2B",
+            "backgroundColor": "#0F2942",
+            "enableNotifications": true,
+            "startUrl": "$START_PATH",
+            "iconUrl": "${URL%/}/icons/icon-512.png",
+            "maskableIconUrl": "${URL%/}/icons/icon-512.png",
+            "splashScreenFadeOutDuration": 300
