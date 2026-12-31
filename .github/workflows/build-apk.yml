@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       pages_url:
-        description: 'URL completa de tu GitHub Pages (ej: https://tuusuario.github.io/proteccion-civil/)'
+        description: 'URL completa de tu GitHub Pages (ej: https://miguelfuenla4-create.github.io/proteccion-civil/)'
         required: true
 
 jobs:
@@ -38,9 +38,12 @@ jobs:
       - name: Preparar twa-manifest.json
         run: |
           URL="${{ github.event.inputs.pages_url }}"
+          URL="${URL%/}"
           HOST=$(echo "$URL" | sed -E 's~https?://([^/]+).*~\1~')
           START_PATH=$(echo "$URL" | sed -E 's~https?://[^/]+(/.*)?~\1~')
           [ -z "$START_PATH" ] && START_PATH="/"
+          ICON_PATH="icons/icon-512.png"
+          [ ! -f "icons/icon-512.png" ] && [ -f "icon-512.png" ] && ICON_PATH="icon-512.png"
           cat <<EOF > twa-manifest.json
           {
             "packageId": "es.proteccioncivil.servicios",
@@ -56,7 +59,44 @@ jobs:
             "navigationDividerColorDark": "#091A2B",
             "backgroundColor": "#0F2942",
             "enableNotifications": true,
-            "startUrl": "$START_PATH",
-            "iconUrl": "${URL%/}/icons/icon-512.png",
-            "maskableIconUrl": "${URL%/}/icons/icon-512.png",
-            "splashScreenFadeOutDuration": 300
+            "startUrl": "${START_PATH}/",
+            "iconUrl": "${URL}/${ICON_PATH}",
+            "maskableIconUrl": "${URL}/${ICON_PATH}",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "pc_key"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "${URL}/manifest.webmanifest",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": { "enabled": false },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "${URL}/",
+            "minSdkVersion": 21,
+            "orientation": "portrait"
+          }
+          EOF
+
+      - name: Instalar SDK y compilar APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: proteccion112
+          BUBBLEWRAP_KEY_PASSWORD: proteccion112
+        run: |
+          yes | bubblewrap update --skipPwaValidation || true
+          bubblewrap build --skipPwaValidation
+          echo "--- Buscando APKs generados ---"
+          find . -maxdepth 4 -name "*.apk" -ls
+
+      - name: Subir APK listo para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProteccionCivil-Servicios-APK
+          path: app-release-signed.apk
+          if-no-files-found: error
